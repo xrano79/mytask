@@ -1,25 +1,57 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MyTask - Planner Pekerjaan Kantor</title>
+<title>MyTask - Office Work Planner</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+(function(){
+  try{ var t=localStorage.getItem('mytask_theme'); if(!t) t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'; document.documentElement.classList.toggle('light',t==='light'); }catch(e){}
+})();
+const PAL = {
+  dark:{ slate:{50:'#f8fafc',100:'#eceff5',200:'#dde2ec',300:'#c3cbd9',400:'#9aa5b8',500:'#7b869a',600:'#4b576d',700:'#3a4559',800:'#2c3547',900:'#1b2230',950:'#161b27'},
+    cyan:{300:'#9bd8d0',400:'#6cc1b8',500:'#3f9d94'}, blue:{300:'#a5c1f0',500:'#5b8fd0',600:'#4676b4'}, emerald:{300:'#8fd6b0',400:'#5fc08f'},
+    rose:{300:'#f0a3b0',400:'#e57b8f'}, amber:{300:'#f0cd8a',400:'#e5b560'}, orange:{300:'#f2b48a',400:'#e8955f'},
+    sky:{300:'#9ccbec',400:'#70b3e0'}, violet:{300:'#c4b3ee',400:'#a891e0'}, teal:{400:'#5bc0b0'} },
+  light:{ slate:{50:'#111827',100:'#1c2431',200:'#273244',300:'#3a4556',400:'#5b6679',500:'#7a8494',600:'#aeb6c3',700:'#d0d6df',800:'#e6eaf0',900:'#ffffff',950:'#f6f7f9'},
+    cyan:{300:'#0f766e',400:'#0e8f86',500:'#0f857d'}, blue:{300:'#1d4ed8',500:'#2f6fd0',600:'#2559b0'}, emerald:{300:'#047857',400:'#059669'},
+    rose:{300:'#be123c',400:'#e11d48'}, amber:{300:'#b45309',400:'#d97706'}, orange:{300:'#c2410c',400:'#ea580c'},
+    sky:{300:'#0369a1',400:'#0284c7'}, violet:{300:'#6d28d9',400:'#7c3aed'}, teal:{400:'#14b8a6'} }
+};
+function applyPalette(){
+  const set = PAL[document.documentElement.classList.contains('light') ? 'light' : 'dark'];
+  for(const hue in set) for(const sh in set[hue]){
+    const h = set[hue][sh];
+    document.documentElement.style.setProperty('--'+hue+'-'+sh, [1,3,5].map(i=>parseInt(h.substr(i,2),16)).join(' '));
+  }
+}
+applyPalette();
+const mk = (n,arr) => Object.fromEntries(arr.map(x=>[x,`rgb(var(--${n}-${x}) / <alpha-value>)`]));
+tailwind.config = { theme:{ extend:{ colors:{
+  slate:mk('slate',[50,100,200,300,400,500,600,700,800,900,950]), cyan:mk('cyan',[300,400,500]), blue:mk('blue',[300,500,600]),
+  emerald:mk('emerald',[300,400]), rose:mk('rose',[300,400]), amber:mk('amber',[300,400]), orange:mk('orange',[300,400]),
+  sky:mk('sky',[300,400]), violet:mk('violet',[300,400]), teal:mk('teal',[400])
+}}}};
+</script>
 <style>
-body{background:radial-gradient(circle at 10% 20%,#0f1e2d 0%,#080f19 90%)}
-.glass-panel{background:rgba(15,23,42,.7);backdrop-filter:blur(16px);border:1px solid rgba(56,189,248,.15);box-shadow:0 8px 32px rgba(0,0,0,.37)}
-.glass-card{background:rgba(30,41,59,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08)}
+:root{color-scheme:dark;--bg:#181d29;--panel:#222a3a;--card:#2a3346;--col:#1e2533;--line:rgba(148,163,184,.16);--shadow:0 1px 2px rgba(0,0,0,.25),0 4px 14px rgba(0,0,0,.18);--thumb:#4b576d}
+:root.light{color-scheme:light;--bg:#f3f5f8;--panel:#ffffff;--card:#ffffff;--col:#e9edf2;--line:#dde2ea;--shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06);--thumb:#c4ccd8}
+body{background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5}
+.glass-panel{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
+.glass-card{background:var(--card);border:1px solid var(--line)}
+.overlay{background:rgba(15,20,30,.55);backdrop-filter:blur(3px)}
+.col{min-width:290px;width:290px;background:var(--col);box-shadow:none}
+.col.over{outline:2px dashed rgb(var(--cyan-400))}
+.card{cursor:grab;box-shadow:var(--shadow);transition:transform .15s ease}
+.card:hover{transform:translateY(-1px)}.card.drag{opacity:.4}
+:focus-visible{outline:2px solid rgb(var(--cyan-400));outline-offset:2px}
 .custom-scrollbar::-webkit-scrollbar{height:10px;width:8px}
-.custom-scrollbar::-webkit-scrollbar-track{background:rgba(15,23,42,.8);border-radius:6px}
-.custom-scrollbar::-webkit-scrollbar-thumb{background:rgba(56,189,248,.3);border-radius:6px}
-.col{min-width:290px;width:290px}
-.col.over{outline:2px dashed #06b6d4;background:rgba(6,182,212,.08)}
-.card{cursor:grab}.card.drag{opacity:.4}
-@keyframes pa{0%,100%{box-shadow:0 0 8px rgba(245,158,11,.4)}50%{box-shadow:0 0 20px rgba(245,158,11,.9)}}
-.pulse-amber{animation:pa 1.5s infinite}
-@media(prefers-reduced-motion:reduce){.pulse-amber{animation:none}}
-th,td{padding:8px 12px;font-size:.8rem;border-bottom:1px solid rgba(51,65,85,.5)}
+.custom-scrollbar::-webkit-scrollbar-track{background:transparent}
+.custom-scrollbar::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:6px}
+th,td{padding:9px 12px;font-size:.85rem;border-bottom:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
 <body class="min-h-screen text-slate-100 p-3 md:p-6 font-sans antialiased">
@@ -29,20 +61,21 @@ th,td{padding:8px 12px;font-size:.8rem;border-bottom:1px solid rgba(51,65,85,.5)
     <div class="flex items-center gap-4">
       <div class="p-3.5 bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/30 text-cyan-400 rounded-2xl"><i data-lucide="check-square" class="w-8 h-8"></i></div>
       <div>
-        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-teal-200 to-blue-400">MyTask</h1>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-slate-100">MyTask</h1>
         <p class="text-xs text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
           <span id="todayLabel"></span>
           <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
-          <span id="syncStatus" class="text-[10px] px-2 py-0.5 rounded-full border bg-slate-700/50 text-slate-400 border-slate-600">Memuat...</span>
+          <span id="syncStatus" class="text-[10px] px-2 py-0.5 rounded-full border bg-slate-700/50 text-slate-400 border-slate-600">Loading...</span>
         </p>
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-2">
+      <button id="themeBtn" onclick="toggleTheme()" title="Switch light/dark theme" class="px-3 py-2.5 glass-card hover:bg-slate-800/80 rounded-xl text-xs md:text-sm flex items-center gap-1.5"><span id="themeIconWrap"></span><span id="themeLbl">Light</span></button>
       <button id="updateDriveBtn" onclick="manualUpdateToDrive()" class="px-3 py-2.5 rounded-xl text-xs md:text-sm font-medium transition flex items-center gap-1"></button>
       <button onclick="pullFromDrive(true)" class="px-3 py-2.5 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 rounded-xl text-xs md:text-sm font-medium flex items-center gap-1"><i data-lucide="cloud-download" class="w-4 h-4"></i>Refresh</button>
-      <button onclick="openTask()" class="px-3.5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold rounded-xl text-xs md:text-sm flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>Tambah task</button>
-      <button onclick="exportJSON()" class="px-3 py-2.5 glass-card hover:bg-slate-800/80 rounded-xl text-xs md:text-sm flex items-center gap-1"><i data-lucide="download" class="w-4 h-4 text-cyan-400"></i>Ekspor</button>
-      <label class="px-3 py-2.5 glass-card hover:bg-slate-800/80 rounded-xl text-xs md:text-sm cursor-pointer flex items-center gap-1"><i data-lucide="upload" class="w-4 h-4 text-cyan-400"></i>Impor<input type="file" accept=".json" class="hidden" onchange="importJSON(event)"></label>
+      <button onclick="openTask()" class="px-3.5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold rounded-xl text-xs md:text-sm flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>Add task</button>
+      <button onclick="exportJSON()" class="px-3 py-2.5 glass-card hover:bg-slate-800/80 rounded-xl text-xs md:text-sm flex items-center gap-1"><i data-lucide="download" class="w-4 h-4 text-cyan-400"></i>Export</button>
+      <label class="px-3 py-2.5 glass-card hover:bg-slate-800/80 rounded-xl text-xs md:text-sm cursor-pointer flex items-center gap-1"><i data-lucide="upload" class="w-4 h-4 text-cyan-400"></i>Import<input type="file" accept=".json" class="hidden" onchange="importJSON(event)"></label>
       <button onclick="confirmReset()" class="px-3 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl text-xs md:text-sm flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-4 h-4"></i>Reset</button>
     </div>
   </div>
@@ -51,15 +84,15 @@ th,td{padding:8px 12px;font-size:.8rem;border-bottom:1px solid rgba(51,65,85,.5)
 
   <div class="glass-panel p-3 rounded-2xl flex flex-wrap items-center gap-3">
     <div class="flex bg-slate-900/80 rounded-xl border border-slate-700 p-1">
-      <button id="vBoard" onclick="setView('board')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i data-lucide="kanban" class="w-4 h-4"></i>Papan</button>
-      <button id="vList" onclick="setView('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i data-lucide="list" class="w-4 h-4"></i>Daftar</button>
+      <button id="vBoard" onclick="setView('board')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i data-lucide="kanban" class="w-4 h-4"></i>Board</button>
+      <button id="vList" onclick="setView('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i data-lucide="list" class="w-4 h-4"></i>List</button>
     </div>
-    <input id="fSearch" oninput="render()" placeholder="Cari task, label, atau remark..." class="flex-1 min-w-[160px] px-3.5 py-2 bg-slate-900/90 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-400">
+    <input id="fSearch" oninput="render()" placeholder="Search tasks, labels, or remarks..." class="flex-1 min-w-[160px] px-3.5 py-2 bg-slate-900/90 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-400">
     <select id="fType" onchange="render()" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-400">
-      <option value="">Semua tipe</option><option>Project (F)</option><option>Project (Jira)</option><option>Change Request (Jira)</option><option>Troubleshooting (Jira)</option><option>General Activity</option>
+      <option value="">All types</option><option>Project (F)</option><option>Project (Jira)</option><option>Change Request (Jira)</option><option>Troubleshooting (Jira)</option><option>General Activity</option>
     </select>
     <select id="fShow" onchange="render()" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-400">
-      <option value="all">Semua task</option><option value="open">Belum selesai</option><option value="late">Terlambat</option><option value="week">Jatuh tempo 7 hari</option><option value="done">Selesai</option>
+      <option value="all">All tasks</option><option value="open">Not done</option><option value="late">Overdue</option><option value="week">Due in 7 days</option><option value="done">Done</option>
     </select>
   </div>
 
@@ -67,55 +100,55 @@ th,td{padding:8px 12px;font-size:.8rem;border-bottom:1px solid rgba(51,65,85,.5)
 </div>
 
 <!-- Task modal -->
-<div id="taskModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+<div id="taskModal" class="fixed inset-0 overlay z-50 flex items-center justify-center hidden p-4">
   <div class="glass-panel rounded-2xl w-full max-w-lg p-6 max-h-[92vh] overflow-y-auto custom-scrollbar border border-cyan-500/30">
     <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
-      <h3 id="modalTitle" class="text-lg font-bold">Tambah task</h3>
+      <h3 id="modalTitle" class="text-lg font-bold">Add task</h3>
       <button onclick="closeModal('taskModal')" class="text-slate-400 hover:text-cyan-400 p-1 rounded-lg hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
     </div>
     <form onsubmit="saveTask(event)" class="space-y-4">
       <input type="hidden" id="tId">
-      <div><label class="block text-xs font-semibold text-cyan-300 mb-1.5">Judul task</label>
+      <div><label class="block text-xs font-semibold text-cyan-300 mb-1.5">Task title</label>
         <input id="tTitle" required class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-400"></div>
       <div class="grid grid-cols-2 gap-3">
         <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Bucket</label><select id="tBucket" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm"></select></div>
-        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Tipe</label>
+        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Type</label>
           <select id="tType" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm"><option>Project (F)</option><option>Project (Jira)</option><option>Change Request (Jira)</option><option>Troubleshooting (Jira)</option><option selected>General Activity</option></select></div>
       </div>
       <div class="grid grid-cols-2 gap-3">
-        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Mulai</label><input type="date" id="tStart" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm [color-scheme:dark]"></div>
-        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Jatuh tempo</label><input type="date" id="tDue" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm [color-scheme:dark]"></div>
+        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Start</label><input type="date" id="tStart" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Due date</label><input type="date" id="tDue" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm"></div>
       </div>
-      <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Label (pisahkan dengan koma)</label>
-        <input id="tLabels" placeholder="Rapat, Laporan, Proyek A" class="w-full px-3.5 py-2 bg-slate-900/90 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-400"></div>
+      <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Labels (comma separated)</label>
+        <input id="tLabels" placeholder="Meeting, Report, Project A" class="w-full px-3.5 py-2 bg-slate-900/90 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-400"></div>
       <div><label class="block text-xs font-semibold text-cyan-300 mb-1.5">Remark</label>
-        <textarea id="tRemark" rows="2" placeholder="Status singkat, nomor tiket Jira, kendala, dll." class="w-full px-3.5 py-2 bg-slate-900/90 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-400 resize-none"></textarea></div>
-      <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Catatan</label>
+        <textarea id="tRemark" rows="2" placeholder="Short status, Jira ticket number, blockers, etc." class="w-full px-3.5 py-2 bg-slate-900/90 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-400 resize-none"></textarea></div>
+      <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Notes</label>
         <textarea id="tNotes" rows="2" class="w-full px-3.5 py-2 bg-slate-900/90 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-400 resize-none"></textarea></div>
       <div>
         <label class="block text-xs font-semibold text-emerald-300 mb-1.5">Checklist</label>
         <div id="tCheck" class="space-y-1.5"></div>
         <div class="flex gap-2 mt-2">
-          <input id="tCheckNew" onkeydown="if(event.key==='Enter'){event.preventDefault();addCheck()}" placeholder="Tambah langkah..." class="flex-1 px-3 py-2 bg-slate-900/90 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-emerald-400">
-          <button type="button" onclick="addCheck()" class="px-3 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold">Tambah</button>
+          <input id="tCheckNew" onkeydown="if(event.key==='Enter'){event.preventDefault();addCheck()}" placeholder="Add a step..." class="flex-1 px-3 py-2 bg-slate-900/90 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-emerald-400">
+          <button type="button" onclick="addCheck()" class="px-3 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold">Add</button>
         </div>
       </div>
       <div class="pt-4 flex justify-end gap-3 border-t border-slate-800">
-        <button type="button" onclick="closeModal('taskModal')" class="px-4 py-2.5 border border-slate-700 text-slate-300 hover:bg-slate-800 rounded-xl text-xs font-semibold">Batal</button>
-        <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold rounded-xl text-xs">Simpan task</button>
+        <button type="button" onclick="closeModal('taskModal')" class="px-4 py-2.5 border border-slate-700 text-slate-300 hover:bg-slate-800 rounded-xl text-xs font-semibold">Cancel</button>
+        <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold rounded-xl text-xs">Save task</button>
       </div>
     </form>
   </div>
 </div>
 
 <!-- Confirm -->
-<div id="confirmModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+<div id="confirmModal" class="fixed inset-0 overlay z-50 flex items-center justify-center hidden p-4">
   <div class="glass-panel rounded-2xl w-full max-w-sm p-6 text-center border border-rose-500/30">
     <h3 id="cTitle" class="text-base font-bold mb-1"></h3>
     <p id="cMsg" class="text-xs text-slate-400 mb-6"></p>
     <div class="flex gap-3">
-      <button onclick="closeModal('confirmModal')" class="w-full py-2.5 border border-slate-700 text-slate-300 hover:bg-slate-800 rounded-xl text-xs font-semibold">Batal</button>
-      <button id="cOk" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold">Ya, lanjutkan</button>
+      <button onclick="closeModal('confirmModal')" class="w-full py-2.5 border border-slate-700 text-slate-300 hover:bg-slate-800 rounded-xl text-xs font-semibold">Cancel</button>
+      <button id="cOk" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold">Yes, continue</button>
     </div>
   </div>
 </div>
@@ -123,27 +156,28 @@ th,td{padding:8px 12px;font-size:.8rem;border-bottom:1px solid rgba(51,65,85,.5)
 <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 transition-all duration-300 px-4 py-3 glass-panel border border-cyan-500/40 rounded-2xl text-xs font-semibold"><span id="toastMsg"></span></div>
 
 <script>
-// ===== KONFIGURASI DRIVE (pakai Apps Script yang sama, USER_KEY berbeda agar data tidak bertabrakan) =====
+// ===== DRIVE CONFIG (use a unique, hard-to-guess USER_KEY) =====
 const SYNC_CONFIG = {
-  DRIVE_SYNC_URL: 'https://script.google.com/macros/s/AKfycbxjLDeOF--g1C3m7022FZ_dbcjSBrAQxtV64906n5Y9_0EC_Xo3bR4AL8FApQblxiXv/exec',
+  DRIVE_SYNC_URL: 'https://script.google.com/macros/s/AKfycbxKixaavPMzWleToFBi6673ErVvIhODpcRUp6Dp9_7t6omjh6IGlHJxHJl-jPIAN_M/exec',
   USER_KEY: 'MyTaskKantor'
 };
 const LS = 'mytask_v1';
 const TYPES = ['Project (F)','Project (Jira)','Change Request (Jira)','Troubleshooting (Jira)','General Activity'];
 const TYPE_CLS = { 'Project (F)':'bg-violet-500/20 text-violet-300 border-violet-500/40', 'Project (Jira)':'bg-blue-500/20 text-blue-300 border-blue-500/40', 'Change Request (Jira)':'bg-amber-500/20 text-amber-300 border-amber-500/40', 'Troubleshooting (Jira)':'bg-rose-500/20 text-rose-300 border-rose-500/40', 'General Activity':'bg-slate-700/50 text-slate-300 border-slate-600' };
 const typeCls = t => TYPE_CLS[t] || TYPE_CLS['General Activity'];
-const normalize = d => { (d.tasks||[]).forEach(t=>{ if(!TYPES.includes(t.type)) t.type='General Activity'; if(t.remark==null) t.remark=''; delete t.priority; }); return d; };
+const BMAP = {'Backlog':'Assessment','Sedang dikerjakan':'In progress','Menunggu':'Waiting','Selesai':'Done'};
+const normalize = d => { d.buckets=(d.buckets||[]).map(b=>BMAP[b]||b); (d.tasks||[]).forEach(t=>{ t.bucket=BMAP[t.bucket]||t.bucket; if(!TYPES.includes(t.type)) t.type='General Activity'; if(t.remark==null) t.remark=''; delete t.priority; }); return d; };
 const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const TODAY = iso(new Date());
 const addDays = (s,n) => { const d = new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return iso(d); };
-const fmt = s => s ? new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'}) : '-';
+const fmt = s => s ? new Date(s+'T00:00:00').toLocaleDateString('en-US',{day:'numeric',month:'short'}) : '-';
 const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 const defaultData = () => ({
-  buckets: ['Backlog','Sedang dikerjakan','Menunggu','Selesai'],
+  buckets: ['Assessment','In progress','Waiting','Done'],
   tasks: [
-    { id:1, title:'Susun laporan mingguan', bucket:'Sedang dikerjakan', type:'General Activity', remark:'Kirim ke atasan hari Jumat', start:TODAY, due:addDays(TODAY,2), labels:['Laporan'], notes:'', checklist:[{t:'Kumpulkan data',d:true},{t:'Buat ringkasan',d:false}], done:false },
-    { id:2, title:'Rapat koordinasi tim', bucket:'Backlog', type:'Project (Jira)', remark:'', start:'', due:addDays(TODAY,5), labels:['Rapat'], notes:'', checklist:[], done:false }
+    { id:1, title:'Prepare weekly report', bucket:'In progress', type:'General Activity', remark:'Send to manager on Friday', start:TODAY, due:addDays(TODAY,2), labels:['Report'], notes:'', checklist:[{t:'Collect data',d:true},{t:'Write summary',d:false}], done:false },
+    { id:2, title:'Team coordination meeting', bucket:'Assessment', type:'Project (Jira)', remark:'', start:'', due:addDays(TODAY,5), labels:['Meeting'], notes:'', checklist:[], done:false }
   ]
 });
 let data = defaultData(), view = 'board', isDirty = false, syncBusy = false, editChecks = [], dragId = null;
@@ -151,14 +185,14 @@ let data = defaultData(), view = 'board', isDirty = false, syncBusy = false, edi
 // ===== STATE =====
 function load(){ try{ const s = localStorage.getItem(LS); if(s) data = JSON.parse(s); }catch(e){} normalize(data); }
 function save(){ try{ localStorage.setItem(LS, JSON.stringify(data)); }catch(e){} markDirty(); render(); }
-function markDirty(){ isDirty = true; paintBtn(); setSync('yellow','Ada perubahan belum disimpan'); }
+function markDirty(){ isDirty = true; paintBtn(); setSync('yellow','Unsaved changes'); }
 function markClean(){ isDirty = false; paintBtn(); }
 function paintBtn(){
   const b = document.getElementById('updateDriveBtn');
   b.className = isDirty
-    ? 'px-3 py-2.5 bg-amber-500/20 text-amber-300 border border-amber-500/60 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1.5 pulse-amber'
+    ? 'px-3 py-2.5 bg-amber-500/20 text-amber-300 border border-amber-500/60 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1.5'
     : 'px-3 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs md:text-sm font-medium flex items-center gap-1';
-  b.innerHTML = '<i data-lucide="cloud-upload" class="w-4 h-4"></i><span>Update Drive</span>';
+  b.innerHTML = '<i data-lucide="cloud-upload" class="w-4 h-4"></i><span>Update Drive</span>' + (isDirty ? '<span class="w-2 h-2 rounded-full bg-amber-400"></span>' : '');
   lucide.createIcons();
 }
 function setSync(c,t){
@@ -170,27 +204,27 @@ function setSync(c,t){
 // ===== DRIVE =====
 async function syncToDrive(show){
   if(syncBusy) return false;
-  syncBusy = true; setSync('yellow','Menyimpan...');
+  syncBusy = true; setSync('yellow','Saving...');
   try{
     await fetch(SYNC_CONFIG.DRIVE_SYNC_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({userKey:SYNC_CONFIG.USER_KEY,content:data})});
-    if(show) toast('Data tersimpan ke Google Drive');
+    if(show) toast('Data saved to Google Drive');
     syncBusy = false; return true;
-  }catch(e){ if(show) toast('Gagal simpan ke Drive',true); setSync('red','Gagal sync'); syncBusy = false; return false; }
+  }catch(e){ if(show) toast('Failed to save to Drive',true); setSync('red','Sync failed'); syncBusy = false; return false; }
 }
 async function manualUpdateToDrive(){
-  if(await syncToDrive(true)){ markClean(); setSync('green','Tersimpan '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})); }
+  if(await syncToDrive(true)){ markClean(); setSync('green','Saved '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})); }
 }
 async function pullFromDrive(show){
   if(syncBusy) return;
-  syncBusy = true; setSync('yellow','Mengambil...');
+  syncBusy = true; setSync('yellow','Fetching...');
   try{
     const r = await (await fetch(SYNC_CONFIG.DRIVE_SYNC_URL+'?userKey='+encodeURIComponent(SYNC_CONFIG.USER_KEY))).json();
     if(r.success && r.data && r.data.tasks){
       data = normalize(r.data); localStorage.setItem(LS, JSON.stringify(data)); render();
-      setSync('green','Tersinkron '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}));
-      if(show) toast('Data dari Drive dimuat'); markClean();
-    }else{ setSync('yellow','Belum ada data di Drive'); if(show) toast('Data di Drive masih kosong',true); markDirty(); }
-  }catch(e){ setSync('red','Gagal pull'); if(show) toast('Gagal mengambil dari Drive',true); }
+      setSync('green','Synced '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}));
+      if(show) toast('Data loaded from Drive'); markClean();
+    }else{ setSync('yellow','No data in Drive yet'); if(show) toast('Drive data is still empty',true); markDirty(); }
+  }catch(e){ setSync('red','Pull failed'); if(show) toast('Failed to fetch from Drive',true); }
   syncBusy = false;
 }
 
@@ -214,11 +248,11 @@ const prog = t => t.checklist && t.checklist.length ? Math.round(t.checklist.fil
 function renderStats(){
   const T = data.tasks, done = T.filter(t=>t.done).length;
   const items = [
-    ['Total task', T.length, 'text-slate-100'],
-    ['Aktif', T.length-done, 'text-cyan-300'],
-    ['Terlambat', T.filter(isLate).length, 'text-rose-400'],
-    ['Jatuh tempo 7 hari', T.filter(t=>!t.done&&t.due&&t.due>=TODAY&&t.due<=addDays(TODAY,7)).length, 'text-amber-300'],
-    ['Selesai', T.length ? done+' ('+Math.round(done*100/T.length)+'%)' : '0', 'text-emerald-300']
+    ['Total tasks', T.length, 'text-slate-100'],
+    ['Active', T.length-done, 'text-cyan-300'],
+    ['Overdue', T.filter(isLate).length, 'text-rose-400'],
+    ['Due in 7 days', T.filter(t=>!t.done&&t.due&&t.due>=TODAY&&t.due<=addDays(TODAY,7)).length, 'text-amber-300'],
+    ['Done', T.length ? done+' ('+Math.round(done*100/T.length)+'%)' : '0', 'text-emerald-300']
   ];
   document.getElementById('stats').innerHTML = items.map(i=>`<div class="glass-card rounded-xl px-4 py-3"><p class="text-[11px] text-slate-400">${i[0]}</p><p class="text-xl font-extrabold ${i[2]}">${i[1]}</p></div>`).join('');
 }
@@ -227,17 +261,17 @@ function cardHtml(t){
   const late = isLate(t), p = prog(t), n = (t.checklist||[]).length;
   return `<div class="card glass-card rounded-xl p-3 border-l-4 ${late?'border-l-rose-500':t.done?'border-l-emerald-500':'border-l-cyan-500'}" draggable="true" data-id="${t.id}" ondragstart="dragStart(event,${t.id})" ondragend="this.classList.remove('drag')">
     <div class="flex items-start gap-2">
-      <input type="checkbox" ${t.done?'checked':''} onchange="toggleDone(${t.id})" class="mt-1 accent-emerald-400 cursor-pointer" aria-label="Tandai selesai">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleDone(${t.id})" class="mt-1 accent-emerald-400 cursor-pointer" aria-label="Mark as done">
       <button onclick="openTask(${t.id})" class="text-left text-sm font-semibold flex-1 hover:text-cyan-300 ${t.done?'line-through text-slate-500':''}">${esc(t.title)}</button>
-      <button onclick="confirmDel(${t.id})" title="Hapus" class="text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      <button onclick="confirmDel(${t.id})" title="Delete" class="text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
     </div>
     <div class="flex flex-wrap gap-1.5 mt-2">
       <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${typeCls(t.type)}">${esc(t.type)}</span>
       ${(t.labels||[]).map(l=>`<span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">${esc(l)}</span>`).join('')}
     </div>
     ${t.remark?`<p class="mt-2 text-[11px] text-slate-300 bg-slate-900/50 rounded-lg px-2 py-1.5 flex gap-1.5"><i data-lucide="message-square" class="w-3 h-3 mt-0.5 shrink-0 text-cyan-400"></i><span class="break-words min-w-0">${esc(t.remark)}</span></p>`:''}
-    ${n?`<div class="mt-2"><div class="flex justify-between text-[10px] text-slate-400 mb-1"><span>${t.checklist.filter(c=>c.d).length}/${n} langkah</span><span>${p}%</span></div><div class="h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-400 to-cyan-400" style="width:${p}%"></div></div></div>`:''}
-    ${t.due?`<p class="mt-2 text-[11px] flex items-center gap-1 ${late?'text-rose-400 font-bold':'text-slate-400'}"><i data-lucide="calendar" class="w-3 h-3"></i>${late?'Terlambat · ':''}${fmt(t.due)}</p>`:''}
+    ${n?`<div class="mt-2"><div class="flex justify-between text-[10px] text-slate-400 mb-1"><span>${t.checklist.filter(c=>c.d).length}/${n} steps</span><span>${p}%</span></div><div class="h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-400 to-cyan-400" style="width:${p}%"></div></div></div>`:''}
+    ${t.due?`<p class="mt-2 text-[11px] flex items-center gap-1 ${late?'text-rose-400 font-bold':'text-slate-400'}"><i data-lucide="calendar" class="w-3 h-3"></i>${late?'Overdue · ':''}${fmt(t.due)}</p>`:''}
   </div>`;
 }
 
@@ -247,19 +281,19 @@ function renderBoard(list){
     return `<div class="col glass-panel rounded-2xl p-3 transition" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropTo(event,'${esc(b).replace(/'/g,"\\'")}')">
       <div class="flex items-center justify-between mb-3 px-1">
         <h3 class="font-bold text-sm">${esc(b)} <span class="text-xs text-slate-400 font-normal ml-1">${items.length}</span></h3>
-        <button onclick="confirmDelBucket('${esc(b).replace(/'/g,"\\'")}')" title="Hapus bucket" class="text-slate-500 hover:text-rose-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button onclick="confirmDelBucket('${esc(b).replace(/'/g,"\\'")}')" title="Delete bucket" class="text-slate-500 hover:text-rose-400"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <input placeholder="+ Tambah task, tekan Enter" onkeydown="if(event.key==='Enter')quickAdd(this,'${esc(b).replace(/'/g,"\\'")}')" class="w-full mb-3 px-3 py-2 bg-slate-900/80 border border-slate-700 rounded-lg text-xs focus:outline-none focus:border-cyan-400">
-      <div class="space-y-2.5">${items.map(cardHtml).join('') || '<p class="text-center text-xs text-slate-500 py-4">Seret task ke sini</p>'}</div>
+      <input placeholder="+ Add task, press Enter" onkeydown="if(event.key==='Enter')quickAdd(this,'${esc(b).replace(/'/g,"\\'")}')" class="w-full mb-3 px-3 py-2 bg-slate-900/80 border border-slate-700 rounded-lg text-xs focus:outline-none focus:border-cyan-400">
+      <div class="space-y-2.5">${items.map(cardHtml).join('') || '<p class="text-center text-xs text-slate-500 py-4">Drag tasks here</p>'}</div>
     </div>`;
-  }).join('') + `<div class="col glass-panel rounded-2xl p-3"><input id="newBucket" placeholder="+ Bucket baru, tekan Enter" onkeydown="if(event.key==='Enter')addBucket()" class="w-full px-3 py-2 bg-slate-900/80 border border-slate-700 rounded-lg text-xs focus:outline-none focus:border-cyan-400"></div></div>`;
+  }).join('') + `<div class="col glass-panel rounded-2xl p-3"><input id="newBucket" placeholder="+ New bucket, press Enter" onkeydown="if(event.key==='Enter')addBucket()" class="w-full px-3 py-2 bg-slate-900/80 border border-slate-700 rounded-lg text-xs focus:outline-none focus:border-cyan-400"></div></div>`;
 }
 
 function renderList(list){
   const rows = list.slice().sort((a,b)=>(a.done-b.done)||((a.due||'9')>(b.due||'9')?1:-1));
   return `<div class="glass-panel rounded-2xl overflow-x-auto custom-scrollbar"><table class="w-full text-left"><thead><tr class="bg-slate-900/80 text-slate-300 text-[11px] font-bold">
-    <th class="w-10"></th><th>Task</th><th>Bucket</th><th>Tipe</th><th>Remark</th><th>Mulai</th><th>Jatuh tempo</th><th>Progress</th><th class="w-20">Aksi</th></tr></thead><tbody>` +
-    (rows.map(t=>`<tr class="hover:bg-slate-800/40"><td><input type="checkbox" ${t.done?'checked':''} onchange="toggleDone(${t.id})" class="accent-emerald-400" aria-label="Tandai selesai"></td>
+    <th class="w-10"></th><th>Task</th><th>Bucket</th><th>Type</th><th>Remark</th><th>Start</th><th>Due date</th><th>Progress</th><th class="w-20">Actions</th></tr></thead><tbody>` +
+    (rows.map(t=>`<tr class="hover:bg-slate-800/40"><td><input type="checkbox" ${t.done?'checked':''} onchange="toggleDone(${t.id})" class="accent-emerald-400" aria-label="Mark as done"></td>
       <td class="font-semibold ${t.done?'line-through text-slate-500':''}">${esc(t.title)}<div class="text-[10px] text-sky-300 font-normal">${esc((t.labels||[]).join(', '))}</div></td>
       <td class="text-slate-300">${esc(t.bucket)}</td>
       <td><span class="text-[10px] font-bold px-2 py-0.5 rounded border whitespace-nowrap ${typeCls(t.type)}">${esc(t.type)}</span></td>
@@ -267,7 +301,7 @@ function renderList(list){
       <td class="text-slate-400 font-mono">${fmt(t.start)}</td>
       <td class="font-mono ${isLate(t)?'text-rose-400 font-bold':'text-slate-400'}">${fmt(t.due)}</td>
       <td class="text-emerald-300 font-bold">${prog(t)}%</td>
-      <td><button onclick="openTask(${t.id})" title="Edit" class="p-1 text-slate-400 hover:text-cyan-400"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button><button onclick="confirmDel(${t.id})" title="Hapus" class="p-1 text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join('') || '<tr><td colspan="9" class="text-center py-8 text-slate-500">Tidak ada task yang cocok dengan filter.</td></tr>') +
+      <td><button onclick="openTask(${t.id})" title="Edit" class="p-1 text-slate-400 hover:text-cyan-400"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button><button onclick="confirmDel(${t.id})" title="Delete" class="p-1 text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join('') || '<tr><td colspan="9" class="text-center py-8 text-slate-500">No tasks match the filters.</td></tr>') +
     `</tbody></table></div>`;
 }
 
@@ -283,46 +317,46 @@ function render(){
 }
 function setView(v){ view = v; render(); }
 
-// ===== AKSI =====
+// ===== ACTIONS =====
 function dragStart(e,id){ dragId = id; e.currentTarget.classList.add('drag'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',String(id)); }
 function dropTo(e,b){
   e.preventDefault(); const t = data.tasks.find(x=>x.id===dragId);
-  if(t && t.bucket!==b){ t.bucket = b; t.done = b==='Selesai' ? true : (t.bucket!=='Selesai' && t.done && b!=='Selesai' ? false : t.done); save(); } else render();
+  if(t && t.bucket!==b){ t.bucket = b; t.done = b==='Done' ? true : (t.bucket!=='Done' && t.done && b!=='Done' ? false : t.done); save(); } else render();
 }
 function toggleDone(id){
   const t = data.tasks.find(x=>x.id===id); if(!t) return;
   t.done = !t.done;
-  if(t.done && data.buckets.includes('Selesai')) t.bucket = 'Selesai';
-  else if(!t.done && t.bucket==='Selesai') t.bucket = data.buckets[0];
+  if(t.done && data.buckets.includes('Done')) t.bucket = 'Done';
+  else if(!t.done && t.bucket==='Done') t.bucket = data.buckets[0];
   save();
 }
 function quickAdd(inp,b){
   const v = inp.value.trim(); if(!v) return;
-  data.tasks.push({ id:nextId(), title:v, bucket:b, type:'General Activity', remark:'', start:'', due:'', labels:[], notes:'', checklist:[], done:b==='Selesai' });
+  data.tasks.push({ id:nextId(), title:v, bucket:b, type:'General Activity', remark:'', start:'', due:'', labels:[], notes:'', checklist:[], done:b==='Done' });
   save();
 }
 const nextId = () => data.tasks.length ? Math.max(...data.tasks.map(t=>t.id))+1 : 1;
 function addBucket(){
   const el = document.getElementById('newBucket'), v = el.value.trim();
   if(!v) return;
-  if(data.buckets.includes(v)){ toast('Nama bucket sudah ada',true); return; }
+  if(data.buckets.includes(v)){ toast('Bucket name already exists',true); return; }
   data.buckets.push(v); save();
 }
 function confirmDelBucket(b){
-  if(data.buckets.length<2){ toast('Minimal ada satu bucket',true); return; }
-  confirmBox('Hapus bucket', `Task di "${b}" akan dipindah ke bucket pertama. Lanjutkan?`, ()=>{
+  if(data.buckets.length<2){ toast('At least one bucket is required',true); return; }
+  confirmBox('Delete bucket', `Tasks in "${b}" will be moved to the first bucket. Continue?`, ()=>{
     data.buckets = data.buckets.filter(x=>x!==b);
     data.tasks.forEach(t=>{ if(t.bucket===b) t.bucket = data.buckets[0]; });
-    save(); toast('Bucket dihapus');
+    save(); toast('Bucket deleted');
   });
 }
-function confirmDel(id){ confirmBox('Hapus task','Yakin ingin menghapus task ini?',()=>{ data.tasks = data.tasks.filter(t=>t.id!==id); save(); toast('Task dihapus'); }); }
-function confirmReset(){ confirmBox('Reset data','Semua task kembali ke contoh awal. Lanjutkan?',()=>{ data = defaultData(); save(); toast('Data di-reset'); }); }
+function confirmDel(id){ confirmBox('Delete task','Are you sure you want to delete this task?',()=>{ data.tasks = data.tasks.filter(t=>t.id!==id); save(); toast('Task deleted'); }); }
+function confirmReset(){ confirmBox('Reset data','All tasks will return to the sample data. Continue?',()=>{ data = defaultData(); save(); toast('Data reset'); }); }
 
-// ===== MODAL TASK =====
+// ===== TASK MODAL =====
 function openTask(id){
   const t = id ? data.tasks.find(x=>x.id===id) : null;
-  document.getElementById('modalTitle').textContent = t ? 'Edit task' : 'Tambah task';
+  document.getElementById('modalTitle').textContent = t ? 'Edit task' : 'Add task';
   document.getElementById('tId').value = t ? t.id : '';
   document.getElementById('tTitle').value = t ? t.title : '';
   document.getElementById('tBucket').innerHTML = data.buckets.map(b=>`<option ${t&&t.bucket===b?'selected':''}>${esc(b)}</option>`).join('');
@@ -339,7 +373,7 @@ function paintChecks(){
   document.getElementById('tCheck').innerHTML = editChecks.map((c,i)=>`<div class="flex items-center gap-2 bg-slate-900/60 rounded-lg px-2.5 py-1.5">
     <input type="checkbox" ${c.d?'checked':''} onchange="editChecks[${i}].d=this.checked" class="accent-emerald-400">
     <span class="flex-1 text-sm">${esc(c.t)}</span>
-    <button type="button" onclick="editChecks.splice(${i},1);paintChecks()" class="text-slate-500 hover:text-rose-400" title="Hapus langkah"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></div>`).join('');
+    <button type="button" onclick="editChecks.splice(${i},1);paintChecks()" class="text-slate-500 hover:text-rose-400" title="Delete step"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></div>`).join('');
   lucide.createIcons();
 }
 function addCheck(){ const el = document.getElementById('tCheckNew'), v = el.value.trim(); if(!v) return; editChecks.push({t:v,d:false}); el.value=''; paintChecks(); }
@@ -347,7 +381,7 @@ function saveTask(e){
   e.preventDefault();
   const id = parseInt(document.getElementById('tId').value) || 0;
   const start = document.getElementById('tStart').value, due = document.getElementById('tDue').value;
-  if(start && due && start > due){ toast('Tanggal mulai tidak boleh setelah jatuh tempo',true); return; }
+  if(start && due && start > due){ toast('Start date cannot be after the due date',true); return; }
   const pending = document.getElementById('tCheckNew').value.trim(); if(pending) addCheck();
   const old = id ? data.tasks.find(t=>t.id===id) : null;
   const bucket = document.getElementById('tBucket').value;
@@ -357,27 +391,38 @@ function saveTask(e){
     type: document.getElementById('tType').value, remark: document.getElementById('tRemark').value.trim(), start, due,
     labels: document.getElementById('tLabels').value.split(',').map(s=>s.trim()).filter(Boolean),
     notes: document.getElementById('tNotes').value.trim(), checklist: editChecks.slice(),
-    done: bucket==='Selesai' || (old ? old.done && !(editChecks.length && !allDone) : false) || false
+    done: bucket==='Done' || (old ? old.done && !(editChecks.length && !allDone) : false) || false
   };
   if(!obj.title) return;
   if(old) data.tasks[data.tasks.indexOf(old)] = obj; else data.tasks.push(obj);
-  save(); closeModal('taskModal'); toast('Task disimpan');
+  save(); closeModal('taskModal'); toast('Task saved');
 }
 
-// ===== EKSPOR / IMPOR =====
+// ===== EXPORT / IMPORT =====
 function exportJSON(){
   const a = document.createElement('a');
   a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data,null,2));
-  a.download = 'MyTask_' + TODAY + '.json'; document.body.appendChild(a); a.click(); a.remove(); toast('Berhasil diekspor');
+  a.download = 'MyTask_' + TODAY + '.json'; document.body.appendChild(a); a.click(); a.remove(); toast('Exported successfully');
 }
 function importJSON(ev){
   const f = ev.target.files[0]; if(!f) return;
   const r = new FileReader();
-  r.onload = e => { try{ const j = JSON.parse(e.target.result); if(j && Array.isArray(j.tasks) && Array.isArray(j.buckets)){ data = normalize(j); save(); toast('Berhasil diimpor'); } else toast('Format tidak valid',true); }catch(x){ toast('Gagal membaca JSON',true); } };
+  r.onload = e => { try{ const j = JSON.parse(e.target.result); if(j && Array.isArray(j.tasks) && Array.isArray(j.buckets)){ data = normalize(j); save(); toast('Imported successfully'); } else toast('Invalid format',true); }catch(x){ toast('Failed to read JSON',true); } };
   r.readAsText(f); ev.target.value = '';
 }
 
-// ===== UTIL UI =====
+// ===== UI UTILITIES =====
+function updateThemeBtn(){
+  const light = document.documentElement.classList.contains('light');
+  document.getElementById('themeIconWrap').innerHTML = `<i data-lucide="${light?'moon':'sun'}" class="w-4 h-4 text-cyan-400"></i>`;
+  document.getElementById('themeLbl').textContent = light ? 'Dark' : 'Light';
+  lucide.createIcons();
+}
+function toggleTheme(){
+  const light = document.documentElement.classList.toggle('light');
+  try{ localStorage.setItem('mytask_theme', light?'light':'dark'); }catch(e){}
+  applyPalette(); updateThemeBtn();
+}
 function openModal(id){ document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
 function confirmBox(title,msg,ok){
@@ -396,8 +441,8 @@ window.addEventListener('beforeunload',e=>{ if(isDirty){ e.preventDefault(); e.r
 
 // ===== INIT =====
 (async function(){
-  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  load(); render(); paintBtn(); setSync('yellow','Menghubungkan...');
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  load(); render(); paintBtn(); updateThemeBtn(); setSync('yellow','Connecting...');
   await pullFromDrive(false);
 })();
 </script>
